@@ -27,6 +27,7 @@ import { c } from '../helpers';
 import { EditState, EditingState, Item, isEditing } from '../types';
 import { ItemCheckbox } from './ItemCheckbox';
 import { ItemContent } from './ItemContent';
+import { openCardDetailModal } from './CardDetailModal';
 import { Icon } from '../Icon/Icon';
 import { useItemMenu } from './ItemMenu';
 import { ItemMenuButton } from './ItemMenuButton';
@@ -70,7 +71,7 @@ const ItemInner = memo(function ItemInner({
   searchQuery,
   isStatic,
 }: ItemInnerProps) {
-  const { stateManager, boardModifiers } = useContext(KanbanContext);
+  const { stateManager, boardModifiers, view } = useContext(KanbanContext);
   const [editState, setEditState] = useState<EditState>(EditingState.cancel);
 
   const dndManager = useContext(DndManagerContext);
@@ -104,6 +105,11 @@ const ItemInner = memo(function ItemInner({
   const canFlowBack =
     !isStatic && !!flowBackSource && flowBackSource !== laneId;
 
+  const showPartialCardContent = stateManager.useSetting('show-partial-card-content');
+  const cardContentLines = stateManager.useSetting('card-content-lines');
+  const truncateToLines =
+    showPartialCardContent && cardContentLines > 0 ? cardContentLines : undefined;
+
   const showItemMenu = useItemMenu({
     boardModifiers,
     item,
@@ -111,6 +117,20 @@ const ItemInner = memo(function ItemInner({
     stateManager,
     path,
   });
+
+  const onView = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openCardDetailModal({
+        view,
+        stateManager,
+        boardModifiers,
+        cardKey: item.data.blockId || item.id,
+      });
+    },
+    [view, stateManager, boardModifiers, item.data.blockId, item.id]
+  );
 
   const onFlowNext = useCallback(() => {
     if (isEditing(editState)) return;
@@ -178,8 +198,15 @@ const ItemInner = memo(function ItemInner({
           setEditState={setEditState}
           editState={editState}
           isStatic={isStatic}
+          truncateToLines={truncateToLines}
+          onTruncationClick={onView}
         />
-        <ItemMenuButton editState={editState} setEditState={setEditState} showMenu={showItemMenu} />
+        <ItemMenuButton
+          editState={editState}
+          setEditState={setEditState}
+          showMenu={showItemMenu}
+          onView={onView}
+        />
       </div>
       <ItemMetadata
         searchQuery={isMatch ? searchQuery : undefined}

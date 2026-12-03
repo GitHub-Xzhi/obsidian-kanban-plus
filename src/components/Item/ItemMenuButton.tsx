@@ -10,12 +10,14 @@ interface ItemMenuButtonProps {
   editState: EditState;
   setEditState: Dispatch<StateUpdater<EditState>>;
   showMenu: (e: MouseEvent, internalLinkPath?: string) => void;
+  onView?: (e: MouseEvent) => void;
 }
 
 export const ItemMenuButton = Preact.memo(function ItemMenuButton({
   editState,
   setEditState,
   showMenu,
+  onView,
 }: ItemMenuButtonProps) {
   const ignoreAttr = Preact.useMemo(() => {
     if (editState) {
@@ -40,15 +42,33 @@ export const ItemMenuButton = Preact.memo(function ItemMenuButton({
           <Icon name="lucide-x" />
         </a>
       ) : (
-        <a
-          data-ignore-drag={true}
-          onPointerDown={(e) => e.preventDefault()}
-          onClick={showMenu}
-          className={`${c('item-postfix-button')} clickable-icon`}
-          aria-label={t('More options')}
-        >
-          <Icon name="lucide-more-vertical" />
-        </a>
+        <>
+          {onView && (
+            <a
+              data-ignore-drag={true}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onView(e);
+              }}
+              onDblClick={(e: MouseEvent) => e.stopPropagation()}
+              className={`${c('item-postfix-button')} ${c('card-detail-button')} clickable-icon`}
+              aria-label={t('View card')}
+            >
+              <Icon name="lucide-eye" />
+            </a>
+          )}
+          <a
+            data-ignore-drag={true}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={showMenu}
+            className={`${c('item-postfix-button')} clickable-icon`}
+            aria-label={t('More options')}
+          >
+            <Icon name="lucide-more-vertical" />
+          </a>
+        </>
       )}
     </div>
   );

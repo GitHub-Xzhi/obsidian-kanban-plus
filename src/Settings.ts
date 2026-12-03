@@ -99,6 +99,8 @@ export interface KanbanSettings {
   'lane-background-colors'?: Record<string, string>;
   'full-list-lane-width'?: boolean;
   'hide-card-count'?: boolean;
+  'show-partial-card-content'?: boolean;
+  'card-content-lines'?: number;
   'inline-metadata-position'?: 'body' | 'footer' | 'metadata-table';
   'lane-width'?: number;
   language?: KanbanLanguage;
@@ -172,6 +174,8 @@ export const settingKeyLookup: Set<keyof KanbanSettings> = new Set([
   'lane-background-colors',
   'full-list-lane-width',
   'hide-card-count',
+  'show-partial-card-content',
+  'card-content-lines',
   'inline-metadata-position',
   'lane-width',
   'language',
@@ -368,8 +372,106 @@ export class SettingsManager {
                 const [, globalValue] = this.getSetting('show-checkboxes', local);
                 toggleComponent.setValue(globalValue ?? true);
 
+              this.applySettingsUpdate({
+                $unset: ['show-checkboxes'],
+              });
+            });
+        });
+      });
+
+    contentEl.createEl('h4', { text: t('Partial card content in lists') });
+
+    new Setting(contentEl)
+      .setName(t('Show partial card content in lists'))
+      .setDesc(t('When toggled, cards in lists display only the first few lines of their content.'))
+      .then((setting) => {
+        let toggleComponent: ToggleComponent;
+
+        setting
+          .addToggle((toggle) => {
+            toggleComponent = toggle;
+
+            const [value, globalValue] = this.getSetting('show-partial-card-content', local);
+
+            if (value !== undefined) {
+              toggle.setValue(value);
+            } else if (globalValue !== undefined) {
+              toggle.setValue(globalValue);
+            } else {
+              toggle.setValue(false);
+            }
+
+            toggle.onChange((newValue) => {
+              this.applySettingsUpdate({
+                'show-partial-card-content': {
+                  $set: newValue,
+                },
+              });
+            });
+          })
+          .addExtraButton((b) => {
+            b.setIcon('lucide-rotate-ccw')
+              .setTooltip(t('Reset to default'))
+              .onClick(() => {
+                const [, globalValue] = this.getSetting('show-partial-card-content', local);
+                toggleComponent.setValue(!!globalValue);
+
                 this.applySettingsUpdate({
-                  $unset: ['show-checkboxes'],
+                  $unset: ['show-partial-card-content'],
+                });
+              });
+          });
+      });
+
+    new Setting(contentEl)
+      .setName(t('Lines to show'))
+      .setDesc(t('Number of source lines to display on a card. Must be greater than 0.'))
+      .then((setting) => {
+        let textComponent: TextComponent;
+
+        setting
+          .addText((text) => {
+            textComponent = text;
+
+            const [value, globalValue] = this.getSetting('card-content-lines', local);
+
+            text.inputEl.setAttr('type', 'number');
+            text.inputEl.placeholder = `${globalValue ?? 1} (default)`;
+            text.inputEl.value = value != null ? value.toString() : '';
+
+            text.onChange((val) => {
+              if (val && /^[1-9]\d*$/.test(val.trim())) {
+                text.inputEl.removeClass('error');
+
+                this.applySettingsUpdate({
+                  'card-content-lines': {
+                    $set: parseInt(val.trim(), 10),
+                  },
+                });
+
+                return;
+              }
+
+              if (val) {
+                text.inputEl.addClass('error');
+              }
+
+              this.applySettingsUpdate({
+                $unset: ['card-content-lines'],
+              });
+            });
+          })
+          .addExtraButton((b) => {
+            b.setIcon('lucide-rotate-ccw')
+              .setTooltip(t('Reset to default'))
+              .onClick(() => {
+                const [, globalValue] = this.getSetting('card-content-lines', local);
+                textComponent.inputEl.value = '';
+                textComponent.inputEl.removeClass('error');
+                textComponent.inputEl.placeholder = `${globalValue ?? 1} (default)`;
+
+                this.applySettingsUpdate({
+                  $unset: ['card-content-lines'],
                 });
               });
           });

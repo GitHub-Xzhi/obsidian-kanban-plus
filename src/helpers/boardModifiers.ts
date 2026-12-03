@@ -57,6 +57,7 @@ export interface BoardModifiers {
   deleteArchiveLane: () => void;
   deleteEntity: (path: Path) => void;
   updateItem: (path: Path, item: Item) => void;
+  updateItemById: (cardKey: string, item: Item) => void;
   archiveItem: (path: Path) => void;
   unarchiveItem: (archiveIndex: number) => void;
   duplicateEntity: (path: Path) => void;
@@ -668,6 +669,41 @@ export function getBoardModifiers(view: KanbanView, stateManager: StateManager):
           ...created.settingsSpec,
           ...updateCompletedTimes(nextBoard, created.items),
         });
+      });
+    },
+
+    updateItemById: (cardKey: string, item: Item) => {
+      stateManager.setState((boardData) => {
+        const matchKey = (child: Item) => child.data.blockId === cardKey || child.id === cardKey;
+
+        for (let laneIndex = 0; laneIndex < boardData.children.length; laneIndex++) {
+          const itemIndex = boardData.children[laneIndex].children.findIndex(matchKey);
+
+          if (itemIndex >= 0) {
+            return updateParentEntity(boardData, [laneIndex, itemIndex], {
+              children: {
+                [itemIndex]: {
+                  $set: item,
+                },
+              },
+            }) as Board;
+          }
+        }
+
+        // 归档卡片没有 Path,按索引替换 data.archive 中的条目
+        const archiveIndex = boardData.data.archive.findIndex(matchKey);
+
+        if (archiveIndex >= 0) {
+          return update<Board>(boardData, {
+            data: {
+              archive: {
+                $splice: [[archiveIndex, 1, item]],
+              },
+            },
+          });
+        }
+
+        return boardData;
       });
     },
 

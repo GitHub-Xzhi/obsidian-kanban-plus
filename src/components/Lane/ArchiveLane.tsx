@@ -8,6 +8,8 @@ import { getArchivedCardSource } from 'src/helpers/cardSettings';
 import { t } from 'src/lang/helpers';
 
 import { Icon } from '../Icon/Icon';
+import { openCardDetailModal } from '../Item/CardDetailModal';
+import { TruncationMarker, getTruncatedMarkdown } from '../Item/ItemContent';
 import { MetadataTable } from '../Item/MetadataTable';
 import { MarkdownRenderer } from '../MarkdownRenderer/MarkdownRenderer';
 import { KanbanContext } from '../context';
@@ -34,7 +36,13 @@ const ArchiveItem = memo(function ArchiveItem({
   archiveDateFormat,
   showArchiveTime,
 }: ArchiveItemProps) {
-  const { boardModifiers } = useContext(KanbanContext);
+  const { boardModifiers, stateManager, view } = useContext(KanbanContext);
+  const showPartialCardContent = stateManager.useSetting('show-partial-card-content');
+  const cardContentLines = stateManager.useSetting('card-content-lines');
+  const truncated =
+    showPartialCardContent && cardContentLines > 0
+      ? getTruncatedMarkdown(item.data.title, cardContentLines)
+      : null;
   const archivedAt = getArchivedCardSource({ cards }, item.data.blockId)?.archivedAt;
   const archiveTimeMetadata = useMemo(() => {
     if (!showArchiveTime || !archivedAt) {
@@ -69,13 +77,46 @@ const ArchiveItem = memo(function ArchiveItem({
     [archiveIndex, boardModifiers]
   );
 
+  const showDetails = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openCardDetailModal({
+        view,
+        stateManager,
+        boardModifiers,
+        cardKey: item.data.blockId || item.id,
+      });
+    },
+    [view, stateManager, boardModifiers, item.data.blockId, item.id]
+  );
+
   return (
     <div className={classcat([c('item-wrapper'), c('archive-item')])} onContextMenu={showMenu}>
       <div className={c('item')}>
         <div className={c('item-content-wrapper')}>
           <div className={c('item-title-wrapper')}>
-            <MarkdownRenderer markdownString={item.data.title} />
+            <div className={c('item-title')}>
+              <MarkdownRenderer markdownString={truncated ? truncated.markdown : item.data.title} />
+              {truncated && truncated.hiddenLines > 0 && (
+                <TruncationMarker
+                  hiddenLines={truncated.hiddenLines}
+                  totalLines={truncated.totalLines}
+                  onClick={showDetails}
+                />
+              )}
+            </div>
             <div className={c('item-postfix-button-wrapper')}>
+              <a
+                data-ignore-drag={true}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={showDetails}
+                onDblClick={(e: MouseEvent) => e.stopPropagation()}
+                className={`${c('item-postfix-button')} ${c('card-detail-button')} clickable-icon`}
+                aria-label={t('View card')}
+              >
+                <Icon name="lucide-eye" />
+              </a>
               <a
                 data-ignore-drag={true}
                 onPointerDown={(e) => e.preventDefault()}

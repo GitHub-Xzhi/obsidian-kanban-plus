@@ -112,6 +112,15 @@ const lang: Partial<Lang> = {
   'Display card checkbox': '展示卡片复选框',
   'When toggled, a checkbox will be displayed with each card': '打开时，复选框会出现在每张卡片上',
   'Reset to default': '还原初始设置',
+  'Partial card content in lists': '列表中的卡片展示部分信息',
+  'Show partial card content in lists': '在列表中仅展示部分卡片内容',
+  'When toggled, cards in lists display only the first few lines of their content.':
+    '开启后，列表中的卡片只展示正文的前几行。',
+  'Lines to show': '展示行数',
+  'Number of source lines to display on a card. Must be greater than 0.':
+    '卡片展示的源码行数，必须大于 0。',
+  '… {count} more lines': '… 还有 {count} 行',
+  'Total lines: {total}, hidden lines: {hidden}': '共 {total} 行，隐藏 {hidden} 行',
   'Date & Time': '日期和时间',
   'Date trigger': '日期触发指令',
   'When this is typed, it will trigger the date selector':
@@ -349,6 +358,21 @@ const lang: Partial<Lang> = {
 
   // components/Editor/MarkdownEditor.tsx
   Submit: '提交',
+
+  // components/Item/CardDetailModal.tsx
+  'View card': '查看卡片',
+  'Card details': '卡片详情',
+  Content: '内容',
+  Information: '信息',
+  'Edit content': '编辑内容',
+  'Not completed': '未完成',
+  Status: '状态',
+  Lane: '所在列',
+  Time: '时间',
+  'Completion source': '完成来源列',
+  'Archive source': '归档来源列',
+  'Flow history': '流转历史',
+  'Card no longer exists': '卡片已不存在',
 };
 
 export default lang;
