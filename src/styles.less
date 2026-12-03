@@ -780,6 +780,18 @@ button.kanban-plugin__new-item-button {
   margin-block-start: 1px;
 }
 
+.kanban-plugin__truncate-marker {
+  display: inline-block;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-accent);
+  }
+}
+
 .kanban-plugin__meta-value,
 .kanban-plugin__markdown-preview-wrapper {
   white-space: pre-wrap;
@@ -1945,4 +1957,193 @@ body:not(.native-scrollbars) .kanban-plugin__scroll-container::-webkit-scrollbar
 
 .kanban-plugin__flow-history-path {
   font-size: var(--font-ui-small);
+}
+
+// 卡片详情弹窗：Bootstrap 风格头部 + collapse 风格标题条
+.kanban-plugin__card-detail-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 92vw);
+  max-width: 92vw;
+  max-height: 82vh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+
+  // Bootstrap modal header：标题在左、原生关闭按钮在右、下边框分隔
+  .modal-header {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-4-3);
+    padding: var(--size-4-2) var(--size-4-6);
+    border-bottom: 1px solid var(--background-modifier-border);
+    border-top-left-radius: var(--radius-l);
+    border-top-right-radius: var(--radius-l);
+    background-color: var(--background-primary);
+  }
+
+  // 原生关闭按钮：只做视觉微调，保持可点击
+  .modal-close-button {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    align-self: center;
+    color: var(--text-muted);
+
+    &:hover {
+      color: var(--text-normal);
+    }
+  }
+
+  .modal-content {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--size-4-4) var(--size-4-6) var(--size-4-6);
+  }
+}
+
+.kanban-plugin__card-detail-content {
+  --p-spacing: var(--size-4-2);
+
+  min-height: var(--input-height);
+  padding: var(--size-4-3) var(--size-4-4);
+  border: 2px solid var(--card-detail-accent, var(--background-modifier-border));
+  border-radius: var(--input-radius);
+  background-color: var(--background-primary);
+  line-height: 1.6;
+
+  &.is-clickable {
+    cursor: text;
+  }
+}
+
+.kanban-plugin__card-detail-markdown {
+  --file-margins: 0;
+  --p-spacing: var(--size-4-2);
+
+  min-height: 1.5em;
+
+  .markdown-preview-view,
+  .markdown-rendered {
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .markdown-preview-sizer {
+    padding-inline: 0;
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+  }
+}
+
+.kanban-plugin__card-detail-editor-inner {
+  --font-text-size: var(--font-text-size);
+
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
+.kanban-plugin__card-detail-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin-block-start: var(--size-4-5);
+  font-size: var(--font-ui-normal);
+}
+
+.kanban-plugin__card-detail-field {
+  display: grid;
+  grid-template-columns: minmax(4em, max-content) minmax(0, 1fr);
+  column-gap: var(--size-4-3);
+  align-items: baseline;
+  min-width: 0;
+  line-height: 1.6;
+}
+
+.kanban-plugin__card-detail-field-label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.kanban-plugin__card-detail-field-value {
+  min-width: 0;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+
+  // 覆盖看板卡片元数据的小字号/弹性布局，避免值文字挤成一团
+  .kanban-plugin__meta-value {
+    display: inline;
+    white-space: normal;
+    font-size: inherit;
+    --font-text-size: inherit;
+    --line-height-normal: inherit;
+  }
+
+  &.has-tag {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 2px var(--size-4-2);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background-color: var(--background-primary);
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    line-height: 1.5;
+    white-space: normal;
+  }
+
+  // 所在列标签：底色跟随所在列颜色
+  &.is-lane.has-tag {
+    border-color: var(--card-detail-accent, var(--background-modifier-border));
+    background-color: var(--card-detail-accent, var(--background-primary));
+    color: var(--text-normal);
+  }
+
+  &.is-done.has-tag {
+    border-color: rgba(var(--color-green-rgb), 0.35);
+    background-color: rgba(var(--color-green-rgb), 0.12);
+    color: var(--color-green);
+  }
+
+  &.is-incomplete.has-tag,
+  &.is-archive.has-tag,
+  &.is-back.has-tag {
+    border-color: rgba(var(--color-orange-rgb), 0.35);
+    background-color: rgba(var(--color-orange-rgb), 0.12);
+    color: var(--color-orange);
+  }
+
+  &.is-flow.has-tag {
+    border-color: rgba(var(--color-blue-rgb), 0.35);
+    background-color: rgba(var(--color-blue-rgb), 0.12);
+    color: var(--color-blue);
+  }
+}
+
+.kanban-plugin__card-detail-empty {
+  color: var(--text-muted);
+}
+
+.kanban-plugin__item-postfix-button-wrapper {
+  align-items: center;
+  gap: 2px;
+}
+
+.kanban-plugin__item .kanban-plugin__card-detail-button {
+  margin-inline-end: 2px;
 }

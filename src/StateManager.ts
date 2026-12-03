@@ -309,6 +309,9 @@ export class StateManager {
       'show-card-completed-time-in-complete-lane':
         this.getSettingRaw('show-card-completed-time-in-complete-lane', suppliedSettings) ?? true,
       'show-checkboxes': this.getSettingRaw('show-checkboxes', suppliedSettings) ?? true,
+      'show-partial-card-content':
+        this.getSettingRaw('show-partial-card-content', suppliedSettings) ?? false,
+      'card-content-lines': this.getSettingRaw('card-content-lines', suppliedSettings) ?? 1,
       'tag-action': this.getSettingRaw('tag-action', suppliedSettings) ?? 'obsidian',
     };
   }

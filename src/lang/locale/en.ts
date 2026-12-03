@@ -119,6 +119,15 @@ const en = {
   'When toggled, a checkbox will be displayed with each card':
     'When toggled, a checkbox will be displayed with each card',
   'Reset to default': 'Reset to default',
+  'Partial card content in lists': 'Partial card content in lists',
+  'Show partial card content in lists': 'Show partial card content in lists',
+  'When toggled, cards in lists display only the first few lines of their content.':
+    'When toggled, cards in lists display only the first few lines of their content.',
+  'Lines to show': 'Lines to show',
+  'Number of source lines to display on a card. Must be greater than 0.':
+    'Number of source lines to display on a card. Must be greater than 0.',
+  '… {count} more lines': '… {count} more lines',
+  'Total lines: {total}, hidden lines: {hidden}': 'Total lines: {total}, hidden lines: {hidden}',
   'Date & Time': 'Date & Time',
   'Date trigger': 'Date trigger',
   'When this is typed, it will trigger the date selector':
@@ -367,6 +376,21 @@ const en = {
 
   // components/Editor/MarkdownEditor.tsx
   Submit: 'Submit',
+
+  // components/Item/CardDetailModal.tsx
+  'View card': 'View card',
+  'Card details': 'Card details',
+  Content: 'Content',
+  Information: 'Information',
+  'Edit content': 'Edit content',
+  'Not completed': 'Not completed',
+  Status: 'Status',
+  Lane: 'Lane',
+  Time: 'Time',
+  'Completion source': 'Completion source',
+  'Archive source': 'Archive source',
+  'Flow history': 'Flow history',
+  'Card no longer exists': 'Card no longer exists',
 };
 
 export type Lang = typeof en;

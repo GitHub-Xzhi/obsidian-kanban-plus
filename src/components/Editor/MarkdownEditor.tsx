@@ -24,6 +24,7 @@ interface MarkdownEditorProps {
   onSubmit: (cm: EditorView) => void;
   onPaste?: (e: ClipboardEvent, cm: EditorView) => void;
   onChange?: (update: ViewUpdate) => void;
+  onBlur?: () => void;
   value?: string;
   className: string;
   placeholder?: string;
@@ -190,6 +191,7 @@ export function MarkdownEditor({
   onEnter,
   onEscape,
   onChange,
+  onBlur,
   onPaste,
   className,
   onSubmit,
@@ -250,6 +252,7 @@ export function MarkdownEditor({
                   view.contentEl.removeClass('is-mobile-editing');
                     this.app.mobileToolbar?.update();
                 }
+                onBlur?.();
                 return true;
               },
             })

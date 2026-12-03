@@ -12,6 +12,7 @@ import {
 import { StateManager } from 'src/StateManager';
 import { useNestedEntityPath } from 'src/dnd/components/Droppable';
 import { Path } from 'src/dnd/types';
+import { t } from 'src/lang/helpers';
 import { getTaskStatusDone, toggleTaskString } from 'src/parsers/helpers/inlineMetadata';
 
 import { MarkdownEditor, allowNewLine } from '../Editor/MarkdownEditor';
@@ -94,6 +95,63 @@ export interface ItemContentProps {
   showMetadata?: boolean;
   editState: EditState;
   isStatic: boolean;
+  truncateToLines?: number;
+  onTruncationClick?: (e: MouseEvent) => void;
+}
+
+export interface TruncatedMarkdown {
+  markdown: string;
+  totalLines: number;
+  hiddenLines: number;
+}
+
+export function getTruncatedMarkdown(markdown: string, maxLines: number): TruncatedMarkdown {
+  const normalized = markdown.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  const lines = normalized ? normalized.split('\n') : [];
+
+  if (lines.length <= maxLines) {
+    return { markdown, totalLines: lines.length, hiddenLines: 0 };
+  }
+
+  return {
+    markdown: lines.slice(0, maxLines).join('\n'),
+    totalLines: lines.length,
+    hiddenLines: lines.length - maxLines,
+  };
+}
+
+export function TruncationMarker({
+  hiddenLines,
+  totalLines,
+  onClick,
+}: {
+  hiddenLines: number;
+  totalLines: number;
+  onClick?: (e: MouseEvent) => void;
+}) {
+  const text = t('… {count} more lines').replace('{count}', String(hiddenLines));
+  const tooltip = t('Total lines: {total}, hidden lines: {hidden}')
+    .replace('{total}', String(totalLines))
+    .replace('{hidden}', String(hiddenLines));
+
+  const props = {
+    className: c('truncate-marker'),
+    title: tooltip,
+    'aria-label': tooltip,
+  };
+
+  if (!onClick) return <span {...props}>{text}</span>;
+
+  return (
+    <a
+      {...props}
+      data-ignore-drag={true}
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={onClick}
+    >
+      {text}
+    </a>
+  );
 }
 
 function checkCheckbox(stateManager: StateManager, title: string, checkboxIndex: number) {
@@ -199,6 +257,8 @@ export const ItemContent = memo(function ItemContent({
   searchQuery,
   showMetadata = true,
   isStatic,
+  truncateToLines,
+  onTruncationClick,
 }: ItemContentProps) {
   const { stateManager, filePath, boardModifiers } = useContext(KanbanContext);
   const getDateColor = useGetDateColorFn(stateManager);
@@ -286,13 +346,16 @@ export const ItemContent = memo(function ItemContent({
     );
   }
 
+  const truncated = truncateToLines ? getTruncatedMarkdown(item.data.title, truncateToLines) : null;
+  const displayMarkdown = truncated ? truncated.markdown : item.data.title;
+
   return (
     <div onClick={onWrapperClick} className={c('item-title')}>
       {isStatic ? (
         <MarkdownClonedPreviewRenderer
           entityId={item.id}
           className={c('item-markdown')}
-          markdownString={item.data.title}
+          markdownString={displayMarkdown}
           searchQuery={searchQuery}
           onPointerUp={onCheckboxContainerClick}
         />
@@ -300,9 +363,16 @@ export const ItemContent = memo(function ItemContent({
         <MarkdownRenderer
           entityId={item.id}
           className={c('item-markdown')}
-          markdownString={item.data.title}
+          markdownString={displayMarkdown}
           searchQuery={searchQuery}
           onPointerUp={onCheckboxContainerClick}
+        />
+      )}
+      {truncated && truncated.hiddenLines > 0 && (
+        <TruncationMarker
+          hiddenLines={truncated.hiddenLines}
+          totalLines={truncated.totalLines}
+          onClick={isStatic ? undefined : onTruncationClick}
         />
       )}
       {showMetadata && (
